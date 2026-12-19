@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Racha Nota</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--fg:#14211f;--muted:#64748b;--line:#dbe3e0;--brand:#0f766e;--brand-fg:#fff;
+--warn:#b45309;--warnbg:#fef3c7;--err:#b91c1c;--c1:#2563eb;--c2:#c2410c;--c3:#7c3aed;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#17211f;--fg:#e6efed;--muted:#93a4a0;--line:#2a3a37;
+--brand:#2dd4bf;--brand-fg:#06201c;--warn:#fbbf24;--warnbg:#3a2e0c;--err:#f87171;--c1:#60a5fa;--c2:#fb923c;--c3:#a78bfa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);
+padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:1}
+.monthnav{display:flex;align-items:center;gap:4px}
+.monthnav input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+main{max-width:720px;margin:0 auto;padding:14px}
+h2{font-size:18px;margin:6px 0 12px}h3{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:14px}.empty{color:var(--muted);text-align:center;padding:30px 10px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.primary{background:var(--brand);color:var(--brand-fg);border-color:var(--brand);font-weight:600}
+button.danger{color:var(--err);border-color:var(--err)}button.ghost{background:transparent}
+button.small{padding:6px 10px;font-size:14px}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line);
+border-radius:10px;background:var(--bg);color:var(--fg)}
+textarea{min-height:90px}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;
+padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav#tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:13px;color:var(--muted)}
+nav#tabs button.on{color:var(--brand);font-weight:700}
+nav#tabs span{display:block;font-size:20px}
+.cam{width:100%;max-height:60vh;background:#000;border-radius:var(--r);margin-bottom:10px}.hidden{display:none}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-right:4px}
+.badge.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.banner{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.rc{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.rc b{display:block}
+.amount{font-weight:700;white-space:nowrap}
+.item .top{display:flex;justify-content:space-between;gap:10px}.item .nm{font-weight:600;word-break:break-word}
+.chips{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:99px;border:2px solid var(--line);background:transparent;font-size:14px}
+.chip.c1.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.chip.c2.on{background:var(--c2);border-color:var(--c2);color:#fff}
+.chip.c3.on{background:var(--c3);border-color:var(--c3);color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.d1{background:var(--c1)}.d2{background:var(--c2)}.d3{background:var(--c3)}
+.person{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border:0}.person .big{font-size:20px;font-weight:700}
+.sub{font-size:13px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);width:min(92vw,420px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#111;color:#fff;
+padding:10px 16px;border-radius:10px;max-width:90vw;z-index:20;display:none;font-size:14px}
+#toast.err{background:var(--err)}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.55);color:#fff;display:none;align-items:center;justify-content:center;z-index:30;text-align:center;padding:20px}
+details summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧾 Racha Nota</h1>
+  <div class="monthnav" id="monthnav">
+    <button class="small ghost" id="mprev" aria-label="Mês anterior">‹</button>
+    <input type="month" id="mpick" aria-label="Mês">
+    <button class="small ghost" id="mnext" aria-label="Próximo mês">›</button>
+  </div>
+  <button class="small ghost" id="gear" aria-label="Configurações">⚙️</button>
+</header>
+<main id="main"></main>
+<nav id="tabs">
+  <button data-v="scan"><span>📷</span>Escanear</button>
+  <button data-v="list"><span>🧾</span>Lançamentos</button>
+  <button data-v="close"><span>📊</span>Fechamento</button>
+</nav>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<div id="busy"><div id="busymsg">Aguarde…</div></div>
+
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const main = $('#main');
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  let value;
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'value') value = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  if (value !== undefined) e.value = value;
+  return e;
+}
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmt = c => brl.format((c || 0) / 100);
+function toCents(s) {
+  s = String(s).trim().replace(/[^\d,.\-]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? null : Math.round(n * 100);
+}
+const centsToInput = c => (c / 100).toFixed(2).replace('.', ',');
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const shortDate = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+function monthLabel(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
+function shiftMonth(ym, d) {
+  const [y, m] = ym.split('-').map(Number);
+  const dt = new Date(y, m - 1 + d, 1);
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+}
+let toastTimer;
+function toast(msg, err, ms = 3500) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', ms);
+}
+function busy(msg) {
+  $('#busy').style.display = msg ? 'flex' : 'none';
+  if (msg) $('#busymsg').textContent = msg;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+  const ta = h('textarea', { value: text, style: 'position:fixed;opacity:0' });
+  document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.remove(); return ok;
+}
+
+/* ============ API ============ */
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const pin = localStorage.getItem('pin');
+  if (pin) headers['X-PIN'] = pin;
+  const res = await fetch(path, {
+    method: opts.method || 'GET', headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (res.status === 401) {
+    localStorage.removeItem('pin');
+    const p = prompt('PIN de acesso do grupo:');
+    if (p === null) throw new Error('PIN necessário para usar o app.');
+    localStorage.setItem('pin', p);
+    return api(path, opts);
+  }
+  if (!res.ok) throw new Error((data && data.error) || 'Erro ' + res.status);
+  return data;
+}
+
+/* ============ estado ============ */
+const state = { people: [], month: todayStr().slice(0, 7), view: 'scan', receipt: null };
+let renderTok = 0;
+const pidx = id => state.people.findIndex(p => p.id === Number(id));
+const pname = id => (state.people[pidx(id)] || {}).name || '?';
+const dot = id => h('span', { class: 'dot d' + (pidx(id) + 1) });
+async function loadPeople() { state.people = await api('/api/people'); }
+
+/* ============ diálogo de formulário ============ */
+function formDialog(title, fields, okLabel = 'Salvar') {
+  return new Promise(resolve => {
+    const dlg = $('#dlg');
+    dlg.replaceChildren();
+    dlg.returnValue = '';
+    const form = h('form', { method: 'dialog' },
+      h('h3', {}, title),
+      fields.map(f => h('label', {}, f.label,
+        h('input', { name: f.key, type: f.type || 'text', value: f.value ?? '', required: f.required !== false,
+                     inputmode: f.inputmode, autocomplete: 'off' }))),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'ghost grow', onclick: () => dlg.close('cancel') }, 'Cancelar'),
+        h('button', { type: 'submit', value: 'ok', class: 'primary grow' }, okLabel)));
+    dlg.append(form);
+    dlg.onclose = () => resolve(dlg.returnValue === 'ok' ? Object.fromEntries(new FormData(form)) : null);
+    dlg.showModal();
+  });
+}
+
+/* ============ navegação ============ */
+const views = {};
+async function go(view, arg) {
+  stopCamera();
+  state.view = view;
+  const tok = ++renderTok;
+  document.querySelectorAll('#tabs button').forEach(b =>
+    b.classList.toggle('on', b.dataset.v === (view === 'receipt' ? 'list' : view)));
+  $('#monthnav').style.display = (view === 'list' || view === 'close') ? 'flex' : 'none';
+  $('#mpick').value = state.month;
+  try { await views[view](arg, tok); }
+  catch (e) { toast(e.message, true, 6000); }
+}
+function setMain(tok, ...nodes) {
+  if (tok !== renderTok) return false;
+  main.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+  window.scrollTo(0, 0);
+  return true;
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
+$('#gear').onclick = () => go('settings');
+$('#mprev').onclick = () => { state.month = shiftMonth(state.month, -1); go(state.view); };
+$('#mnext').onclick = () => { state.month = shiftMonth(state.month, 1); go(state.view); };
+$('#mpick').onchange = e => { if (e.target.value) { state.month = e.target.value; go(state.view); } };
+const openReceipt = id => go('receipt', id);
+
+/* ============ leitura de QR Code ============ */
+const cam = { stream: null, active: false, detector: null };
+let jsqrPromise = null;
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = fail; document.head.append(s);
+  });
+}
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  if (!jsqrPromise) {
+    jsqrPromise = loadScript('/static/vendor/jsQR.js')
+      .catch(() => loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'))
+      .catch(e => { jsqrPromise = null; throw e; });
+  }
+  return jsqrPromise;
+}
+async function initDetector() {
+  if (cam.detector !== null) return;
+  cam.detector = false;
+  try {
+    if ('BarcodeDetector' in window) {
+      const f = await BarcodeDetector.getSupportedFormats();
+      if (f.includes('qr_code')) cam.detector = new BarcodeDetector({ formats: ['qr_code'] });
+    }
+  } catch (_) {}
+  if (!cam.detector) { try { await loadJsQR(); } catch (_) {} }
+}
+const scratch = document.createElement('canvas');
+const sctx = scratch.getContext('2d', { willReadFrequently: true });
+async function decodeFrame(src, w, hh, maxSide = 900) {
+  if (!w || !hh) return null;
+  if (cam.detector) {
+    try { const r = await cam.detector.detect(src); if (r.length) return r[0].rawValue; } catch (_) {}
+  }
+  if (!window.jsQR) { try { await loadJsQR(); } catch (_) { return null; } }
+  const sc = Math.min(1, maxSide / Math.max(w, hh));
+  scratch.width = Math.round(w * sc); scratch.height = Math.round(hh * sc);
+  sctx.drawImage(src, 0, 0, scratch.width, scratch.height);
+  const img = sctx.getImageData(0, 0, scratch.width, scratch.height);
+  const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+  return r ? r.data : null;
+}
+function stopCamera() {
+  cam.active = false;
+  if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; }
+}
+async function startCamera(video, status) {
+  stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    status.textContent = 'Este navegador não permite usar a câmera aqui. Use "Enviar foto do QR".'; return;
+  }
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    status.textContent = 'Não consegui abrir a câmera (' + e.name + '). Permita o acesso ou use "Enviar foto do QR".'; return;
+  }
+  await initDetector();
+  video.srcObject = cam.stream;
+  video.classList.remove('hidden');
+  await video.play();
+  cam.active = true;
+  status.textContent = 'Aponte para o QR Code da nota fiscal…';
+  let last = 0, lastText = '';
+  const tick = async t => {
+    if (!cam.active) return;
+    if (t - last > 200 && video.readyState >= 2) {
+      last = t;
+      const text = await decodeFrame(video, video.videoWidth, video.videoHeight);
+      if (text && cam.active && text !== lastText) {
+        lastText = text;
+        if (/\d{44}/.test(text.replace(/\s/g, ''))) { stopCamera(); video.classList.add('hidden'); submitScan(text); return; }
+        status.textContent = 'Li um QR Code, mas não parece de nota fiscal. Continue procurando…';
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+async function scanPhoto(file, status) {
+  if (!file) return;
+  status.textContent = 'Lendo a imagem…';
+  await initDetector();
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch (_) { status.textContent = 'Não consegui abrir esta imagem.'; return; }
+  let text = null;
+  for (const side of [1600, 1000, 600, 2400]) {
+    text = await decodeFrame(bmp, bmp.width, bmp.height, side);
+    if (text) break;
+  }
+  if (!text) { status.textContent = 'Não encontrei um QR Code legível. Tente de mais perto, com boa luz e sem reflexo.'; return; }
+  submitScan(text);
+}
+async function submitScan(text) {
+  busy('Buscando os dados da nota na SEFAZ…');
+  try {
+    const r = await api('/api/scan', { method: 'POST', body: { text } });
+    if (r.duplicate) toast('Esta nota já estava cadastrada. Abri o lançamento existente.');
+    else if (r.fetch_error) toast('Nota criada, mas sem itens: ' + r.fetch_error, true, 9000);
+    else toast('Nota importada!');
+    busy(false);
+    openReceipt(r.receipt_id);
+  } catch (e) { busy(false); toast(e.message, true, 7000); }
+}
+
+/* ============ tela: Escanear ============ */
+views.scan = async (_, tok) => {
+  const secure = window.isSecureContext;
+  const video = h('video', { class: 'cam hidden', playsinline: true, muted: true });
+  const status = h('p', { class: 'muted' },
+    secure ? 'Toque em "Abrir câmera" e aponte para o QR Code da nota.'
+           : 'A câmera ao vivo exige HTTPS (veja o README). Enquanto isso, use "Enviar foto do QR" ou cole o link.');
+  const file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'hidden',
+                            onchange: e => { scanPhoto(e.target.files[0], status); e.target.value = ''; } });
+  const paste = h('textarea', { placeholder: 'Link do QR Code ou chave de acesso (44 dígitos)' });
+  setMain(tok,
+    h('h2', {}, 'Nova nota'),
+    h('div', { class: 'card' }, video, status,
+      h('div', { class: 'row' },
+        h('button', { class: 'primary grow', disabled: !secure, onclick: () => startCamera(video, status) }, '📷 Abrir câmera'),
+        h('button', { class: 'grow', onclick: () => file.click() }, '🖼️ Enviar foto do QR'), file)),
+    h('div', { class: 'card' },
+      h('label', {}, 'Ou cole o link / chave da nota', paste),
+      h('button', { class: 'primary', onclick: () => {
+        if (!paste.value.trim()) return toast('Cole o link ou a chave primeiro.', true);
+        submitScan(paste.value);
+      } }, 'Importar')),
+    h('div', { class: 'card' },
+      h('p', { class: 'muted' }, 'Compra sem QR Code (feira, Pix, etc.)? Cadastre manualmente e digite os itens.'),
+      h('button', { onclick: newManual }, '✍️ Lançamento manual')));
+};
+async function newManual() {
+  const v = await formDialog('Lançamento manual', [
+    { key: 'store', label: 'Estabelecimento', value: '' },
+    { key: 'emitted_on', label: 'Data', type: 'date', value: todayStr() }]);
+  if (!v) return;
+  try {
+    const r = await api('/api/receipts', { method: 'POST', body: v });
+    state.month = r.month; openReceipt(r.id);
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ============ tela: Lançamentos ============ */
+views.list = async (_, tok) => {
+  const rows = await api('/api/receipts?month=' + state.month);
+  setMain(tok,
+    h('h2', {}, 'Notas de ' + monthLabel(state.month)),
+    rows.length ? rows.map(r => h('div', { class: 'card rc', onclick: () => openReceipt(r.id) },
+      h('div', {},
+        h('b', {}, r.store || 'Nota sem nome'),
+        h('span', { class: 'sub' }, shortDate(r.emitted_on) + (r.uf ? ' · ' + r.uf : '') + ' · ' + r.items_count + ' itens'),
+        h('div', { style: 'margin-top:6px' },
+          r.items_count === 0 ? h('span', { class: 'badge warn' }, 'sem itens') : null,
+          r.unassigned_items ? h('span', { class: 'badge warn' }, r.unassigned_items + ' sem atribuição') : null,
+          r.paid_by ? h('span', { class: 'badge' }, 'pago por ' + pname(r.paid_by)) : h('span', { class: 'badge' }, 'sem pagador'))),
+      h('div', { class: 'amount' }, fmt(r.total_cents))))
+    : h('p', { class: 'empty' }, 'Nenhuma nota neste mês. Use a aba Escanear.'));
+};
+
+/* ============ tela: Nota (edição + atribuição) ============ */
+views.receipt = async (id, tok) => {
+  const r = await api('/api/receipts/' + id);
+  state.month = r.month;
+  $('#mpick').value = state.month;
+  renderReceipt(r, tok);
+};
+function renderReceipt(r, tok = renderTok) {
+  state.receipt = r;
+  const patch = async (body, label) => {
+    try { const n = await api('/api/receipts/' + r.id, { method: 'PATCH', body }); state.receipt = n; Object.assign(r, n); if (label) toast(label); }
+    catch (e) { toast(e.message, true); }
+  };
+  const apply = n => renderReceipt(n);
+  const field = (label, el) => h('label', {}, label, el);
+
+  const header = h('div', { class: 'card' },
+    h('div', { class: 'row' },
+      h('button', { class: 'small', onclick: () => go('list') }, '← Voltar'),
+      h('span', { class: 'sub' }, r.uf ? 'NFC-e ' + r.uf : 'Lançamento manual')),
+    field('Estabelecimento', h('input', { value: r.store || '', placeholder: 'Nome da loja',
+      onchange: e => patch({ store: e.target.value }, 'Salvo') })),
+    h('div', { class: 'grid2' },
+      field('Data', h('input', { type: 'date', value: r.emitted_on,
+        onchange: e => e.target.value && patch({ emitted_on: e.target.value }, 'Salvo') })),
+      field('Mês de competência', h('input', { type: 'month', value: r.month,
+        onchange: e => e.target.value && patch({ month: e.target.value }, 'Salvo') }))),
+    field('Quem pagou a nota?', (() => {
+      const s = h('select', { onchange: e => patch({ paid_by: e.target.value || null }, 'Salvo') },
+        h('option', { value: '' }, '— não informado —'),
+        state.people.map(p => h('option', { value: p.id }, p.name)));
+      s.value = r.paid_by ? String(r.paid_by) : '';
+      return s;
+    })()),
+    field('Observação', h('input', { value: r.note || '', onchange: e => patch({ note: e.target.value }, 'Salvo') })));
+
+  const total = h('div', { class: 'card' },
+    h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Total da nota'), h('b', { class: 'amount' }, fmt(r.total_cents))),
+    r.unassigned_items ? h('div', { class: 'banner', style: 'margin:8px 0 0' },
+      r.unassigned_items + ' item(ns) sem atribuição — não entram na conta de ninguém.') : null,
+    state.people.map(p => h('div', { class: 'person' },
+      h('span', {}, dot(p.id), p.name), h('b', {}, fmt((r.shares || {})[p.id] || 0)))));
+
+  const bulkOver = h('input', { type: 'checkbox', style: 'display:inline;width:auto;margin-right:6px' });
+  const bulk = r.items.length ? h('div', { class: 'card' },
+    h('b', {}, 'Atribuir vários itens de uma vez'),
+    h('div', { class: 'chips' },
+      h('button', { class: 'small primary', onclick: () => bulkAssign(state.people.map(p => p.id)) }, 'Todos'),
+      state.people.map(p => h('button', { class: 'small', onclick: () => bulkAssign([p.id]) }, 'Só ' + p.name))),
+    h('label', { style: 'margin:0' }, bulkOver, 'Sobrescrever itens já atribuídos')) : null;
+  async function bulkAssign(ids) {
+    try { apply(await api('/api/receipts/' + r.id + '/assign', { method: 'POST',
+      body: { participants: ids, only_unassigned: !bulkOver.checked } })); }
+    catch (e) { toast(e.message, true); }
+  }
+
+  const itemCard = it => h('div', { class: 'card item' },
+    h('div', { class: 'top' }, h('span', { class: 'nm' }, it.name), h('b', { class: 'amount' }, fmt(it.total_cents))),
+    h('div', { class: 'sub' }, String(it.qty).replace('.', ',') + ' ' + it.unit + ' × ' + fmt(it.unit_cents)),
+    h('div', { class: 'chips' }, state.people.map((p, i) => {
+      const on = it.participants.includes(p.id);
+      return h('button', { class: 'chip c' + (i + 1) + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: async () => {
+        const next = on ? it.participants.filter(x => x !== p.id) : [...it.participants, p.id];
+        try { apply(await api('/api/items/' + it.id, { method: 'PATCH', body: { participants: next } })); }
+        catch (e) { toast(e.message, true); }
+      } }, p.name);
+    })),
+    h('div', { class: 'row' },
+      it.participants.length ? h('span', { class: 'sub grow' }, 'Dividido entre ' + it.participants.length) :
+        h('span', { class: 'sub grow', style: 'color:var(--warn)' }, 'Toque nos nomes para atribuir'),
+      h('button', { class: 'small', onclick: () => editItem(it) }, '✎ Editar'),
+      h('button', { class: 'small danger', onclick: async () => {
+        if (!confirm('Excluir "' + it.name + '"?')) return;
+        try { apply(await api('/api/items/' + it.id, { method: 'DELETE' })); } catch (e) { toast(e.message, true); }
+      } }, 'Excluir')));
+
+  async function editItem(it) {
+    const v = await formDialog(it ? 'Editar item' : 'Novo item', [
+      { key: 'name', label: 'Nome', value: it ? it.name : '' },
+      { key: 'qty', label: 'Quantidade', value: it ? String(it.qty).replace('.', ',') : '1', inputmode: 'decimal' },
+      { key: 'total', label: 'Valor total (R$) — descontos podem ser negativos', value: it ? centsToInput(it.total_cents) : '', inputmode: 'decimal' }]);
+    if (!v) return;
+    const qty = parseFloat(v.qty.replace(',', '.')), cents = toCents(v.total);
+    if (!(qty > 0) || cents === null) return toast('Quantidade ou valor inválido.', true);
+    try {
+      apply(it
+        ? await api('/api/items/' + it.id, { method: 'PATCH', body: { name: v.name, qty, total_cents: cents } })
+        : await api('/api/receipts/' + r.id + '/items', { method: 'POST', body: { name: v.name, qty, total_cents: cents } }));
+    } catch (e) { toast(e.message, true); }
+  }
+
+  const pasteBox = h('textarea', { placeholder: 'Cole aqui o texto, o HTML ou o XML da nota' });
+  const importer = h('div', { class: 'card' },
+    h('details', { open: r.items.length === 0 },
+      h('summary', {}, 'Importar itens de outro jeito'),
+      h('p', { class: 'muted' }, 'Abra a nota no site da SEFAZ, selecione tudo, copie e cole aqui. Também aceita o XML da nota.'),
+      pasteBox,
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'primary', onclick: async () => {
+          if (!pasteBox.value.trim()) return toast('Cole o conteúdo primeiro.', true);
+          if (r.items.length && !confirm('Isso substitui os itens atuais (e as atribuições). Continuar?')) return;
+          busy('Lendo a nota…');
+          try { apply(await api('/api/receipts/' + r.id + '/import', { method: 'POST', body: { content: pasteBox.value } })); toast('Itens importados.'); }
+          catch (e) { toast(e.message, true, 6000); } finally { busy(false); }
+        } }, 'Importar colado'),
+        r.source_url ? h('button', { onclick: async () => {
+          if (r.items.length && !confirm('Buscar de novo substitui os itens atuais. Continuar?')) return;
+          busy('Consultando a SEFAZ…');
+          try { apply(await api('/api/receipts/' + r.id + '/refetch', { method: 'POST' })); toast('Itens atualizados.'); }
+          catch (e) { toast(e.message, true, 6000); } finally { busy(false); }
+        } }, '🔄 Buscar de novo na SEFAZ') : null)));
+
+  setMain(tok,
+    header,
+    r.items.length === 0 ? h('div', { class: 'banner' }, 'Esta nota ainda não tem itens. Importe abaixo ou adicione manualmente.') : null,
+    total, bulk,
+    r.items.map(itemCard),
+    h('div', { class: 'row', style: 'margin:10px 0' },
+      h('button', { class: 'primary grow', onclick: () => editItem(null) }, '+ Adicionar item')),
+    importer,
+    h('button', { class: 'danger', style: 'width:100%', onclick: async () => {
+      if (!confirm('Excluir esta nota e todos os itens?')) return;
+      try { await api('/api/receipts/' + r.id, { method: 'DELETE' }); toast('Nota excluída.'); go('list'); }
+      catch (e) { toast(e.message, true); }
+    } }, 'Excluir nota'));
+}
+
+/* ============ tela: Fechamento mensal ============ */
+views.close = async (_, tok) => {
+  const [s, months] = await Promise.all([api('/api/month/' + state.month), api('/api/months')]);
+  const pids = state.people.map(p => p.id);
+  const hasPayer = pids.some(id => (s.paid[id] || 0) > 0);
+
+  const summaryText = () => {
+    const L = ['Fechamento ' + monthLabel(state.month), 'Total do mês: ' + fmt(s.total_cents), ''];
+    pids.forEach(id => L.push(pname(id) + ': deve ' + fmt(s.owed[id] || 0)));
+    if (s.transfers.length) { L.push('', 'Acertos:'); s.transfers.forEach(t => L.push(pname(t.from) + ' paga ' + fmt(t.cents) + ' a ' + pname(t.to))); }
+    if (s.unassigned_items) L.push('', 'Atenção: ' + s.unassigned_items + ' item(ns) sem atribuição (' + fmt(s.unassigned_cents) + ').');
+    return L.join('\n');
+  };
+
+  setMain(tok,
+    h('h2', {}, 'Fechamento de ' + monthLabel(state.month)),
+    s.receipts.length === 0 ? h('p', { class: 'empty' }, 'Nenhuma nota neste mês.') : [
+      s.unassigned_items ? h('div', { class: 'banner' },
+        s.unassigned_items + ' item(ns) sem atribuição (' + fmt(s.unassigned_cents) + ') não estão na conta. Revise os lançamentos.') : null,
+      h('div', { class: 'card' },
+        h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Total do mês'), h('b', { class: 'amount' }, fmt(s.total_cents))),
+        state.people.map(p => h('div', { class: 'person' },
+          h('span', {}, dot(p.id), p.name, hasPayer || s.paid[p.id] ? h('div', { class: 'sub' }, 'pagou ' + fmt(s.paid[p.id] || 0)) : null),
+          h('div', { style: 'text-align:right' }, h('div', { class: 'big' }, fmt(s.owed[p.id] || 0)), h('div', { class: 'sub' }, 'deve (total)'))))),
+      h('div', { class: 'card' },
+        h('b', {}, 'Acerto de contas'),
+        s.receipts_without_payer ? h('p', { class: 'sub' }, s.receipts_without_payer + ' nota(s) sem pagador informado ficam fora do acerto.') : null,
+        s.transfers.length
+          ? s.transfers.map(t => h('div', { class: 'person' }, h('span', {}, dot(t.from), pname(t.from), ' → ', dot(t.to), pname(t.to)), h('b', {}, fmt(t.cents))))
+          : h('p', { class: 'muted' }, hasPayer ? 'Tudo certo: ninguém precisa transferir.' : 'Informe quem pagou cada nota para ver quem acerta com quem.')),
+      h('div', { class: 'card' },
+        h('b', {}, 'Notas do mês'),
+        s.receipts.map(r => h('div', { class: 'person rc', onclick: () => openReceipt(r.id) },
+          h('div', {}, h('b', {}, (r.store || 'Nota sem nome')),
+            h('div', { class: 'sub' }, shortDate(r.emitted_on) + (r.paid_by ? ' · pago por ' + pname(r.paid_by) : ' · sem pagador')),
+            h('div', { class: 'sub' }, pids.map(id => pname(id) + ' ' + fmt(r.shares[id] || 0)).join(' · '))),
+          h('b', {}, fmt(r.total_cents))))),
+      h('button', { class: 'primary', style: 'width:100%;margin-bottom:12px', onclick: async () =>
+        toast(await copyText(summaryText()) ? 'Resumo copiado!' : 'Não consegui copiar.') }, '📋 Copiar resumo')],
+    h('div', { class: 'card' },
+      h('b', {}, 'Histórico de meses'),
+      months.length ? months.map(m => h('div', { class: 'person rc', onclick: () => { state.month = m.month; go('close'); } },
+        h('span', {}, monthLabel(m.month), h('div', { class: 'sub' }, m.receipts + ' nota(s)')), h('b', {}, fmt(m.total_cents))))
+        : h('p', { class: 'muted' }, 'Ainda sem histórico.')));
+};
+
+/* ============ tela: Configurações ============ */
+views.settings = async (_, tok) => {
+  await loadPeople();
+  const inputs = state.people.map((p, i) => h('input', { value: p.name, maxlength: 30, placeholder: 'Nome da pessoa ' + (i + 1) }));
+  setMain(tok,
+    h('h2', {}, 'Configurações'),
+    h('div', { class: 'card' },
+      h('b', {}, 'Nomes das 3 pessoas'),
+      h('p', { class: 'muted' }, 'Aparecem nos botões de atribuição, no pagador e no fechamento.'),
+      inputs.map((inp, i) => h('label', {}, h('span', {}, dot(state.people[i].id), 'Pessoa ' + (i + 1)), inp)),
+      h('button', { class: 'primary', onclick: async () => {
+        const names = inputs.map(i => i.value.trim());
+        if (names.some(n => !n)) return toast('Preencha os 3 nomes.', true);
+        if (new Set(names.map(n => n.toLowerCase())).size < 3) return toast('Use nomes diferentes.', true);
+        try { state.people = await api('/api/people', { method: 'PUT', body: { names } });
+              localStorage.setItem('setupDone', '1'); toast('Nomes salvos!'); go('scan'); }
+        catch (e) { toast(e.message, true); }
+      } }, 'Salvar nomes')),
+    h('div', { class: 'card' },
+      h('b', {}, 'Dados'),
+      h('p', { class: 'muted' }, 'Tudo fica no arquivo data/racha.db do computador onde o app roda. Faça cópia dele de vez em quando.')));
+};
+
+/* ============ início ============ */
+(async function init() {
+  try {
+    await loadPeople();
+    const defaults = state.people.every(p => /^Pessoa \d$/.test(p.name));
+    if (defaults && !localStorage.getItem('setupDone')) { toast('Primeiro, cadastre os nomes das 3 pessoas.'); return go('settings'); }
+    go('scan');
+  } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, 'Não consegui falar com o servidor: ' + e.message)); }
+})();
+</script>
+</body>
+</html>

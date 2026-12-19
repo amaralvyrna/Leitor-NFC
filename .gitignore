@@ -1,0 +1,10 @@
+data/
+# python
+__pycache__/
+*.pyc
+.venv/
+pg-*.png
+.DS_Store
+.vscode/
+.idea/
+
