@@ -7,4 +7,4 @@ pg-*.png
 .DS_Store
 .vscode/
 .idea/
-
+*.pdf
